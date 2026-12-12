@@ -43,5 +43,8 @@
     "no_device": "Choose an address in the widget settings",
     "no_pickups": "No upcoming pickups",
     "unavailable": "Pickup data unavailable"
+  },
+  "ical": {
+    "calendar_name": "Waste pickups"
   }
 }

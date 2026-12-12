@@ -52,6 +52,59 @@
           "value": true
         }
       ]
+    },
+    {
+      "type": "group",
+      "label": { "en": "Calendar (iCal)", "da": "Kalender (iCal)" },
+      "children": [
+        {
+          "id": "ical_url_remote",
+          "type": "text",
+          "label": { "en": "Calendar link", "da": "Kalenderlink" },
+          "hint": {
+            "en": "Subscribe to this link in Google Calendar, Apple Calendar or Outlook to see the pickups there. It works from anywhere, through Homey's cloud. Anyone with the link can see the pickup days. Edits are undone.",
+            "da": "Abonnér på dette link i Google Kalender, Apple Kalender eller Outlook for at se tømningerne dér. Det virker overalt, gennem Homeys cloud. Alle med linket kan se tømmedagene. Ændringer fortrydes."
+          },
+          "value": ""
+        },
+        {
+          "id": "ical_url_local",
+          "type": "text",
+          "label": { "en": "Calendar link (home network)", "da": "Kalenderlink (hjemmenetværk)" },
+          "hint": {
+            "en": "The same calendar straight from Homey, for calendar apps on your home network only. Edits are undone.",
+            "da": "Den samme kalender direkte fra Homey, kun til kalenderapps på dit hjemmenetværk. Ændringer fortrydes."
+          },
+          "value": ""
+        },
+        {
+          "id": "ical_alarm",
+          "type": "dropdown",
+          "label": { "en": "Reminder in the calendar", "da": "Påmindelse i kalenderen" },
+          "hint": {
+            "en": "An alarm on each pickup in the calendar. Some calendar apps ignore alarms in subscribed calendars.",
+            "da": "En alarm ved hver tømning i kalenderen. Nogle kalenderapps ignorerer alarmer i abonnerede kalendere."
+          },
+          "value": "none",
+          "values": [
+            { "id": "none", "label": { "en": "None", "da": "Ingen" } },
+            { "id": "day_before_18", "label": { "en": "The day before at 18:00", "da": "Dagen før kl. 18:00" } },
+            { "id": "day_before_20", "label": { "en": "The day before at 20:00", "da": "Dagen før kl. 20:00" } },
+            { "id": "same_day_06", "label": { "en": "The same day at 06:00", "da": "Samme dag kl. 06:00" } },
+            { "id": "same_day_07", "label": { "en": "The same day at 07:00", "da": "Samme dag kl. 07:00" } }
+          ]
+        },
+        {
+          "id": "ical_new_link",
+          "type": "checkbox",
+          "label": { "en": "Make new calendar links", "da": "Lav nye kalenderlinks" },
+          "hint": {
+            "en": "Tick and save to replace both links. The old links stop working, so calendars subscribed to them stop updating.",
+            "da": "Sæt flueben og gem for at erstatte begge links. De gamle links holder op med at virke, så kalendere der abonnerer på dem ikke længere opdateres."
+          },
+          "value": false
+        }
+      ]
     }
   ]
 }

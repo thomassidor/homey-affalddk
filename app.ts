@@ -91,6 +91,13 @@ class AffaldApp extends Homey.App {
     this.log('Affald DK started');
   }
 
+  /** The iCalendar feed of the address with this calendar link token. */
+  getIcal(token: string): string {
+    const device = token ? this.addressDevices().find((d) => d.icalToken === token) : undefined;
+    if (!device) throw new Error('Not found');
+    return device.icalFeed();
+  }
+
   addressDevices(): AddressDevice[] {
     return this.homey.drivers.getDriver('address').getDevices() as unknown as AddressDevice[];
   }

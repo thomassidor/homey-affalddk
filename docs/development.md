@@ -28,6 +28,7 @@ lib/affalddk/        Port of pyaffalddk (no Homey imports)
   summary.ts         Per-type next date, "next pickup" with switch hour
 lib/names.ts         Localised waste type and day names
 lib/icons.ts         Waste type icons (upstream's), for the widgets and pairing
+lib/ical.ts          iCalendar feed of an address's pickups (served by api.ts, GET /ical/:token, public)
 drivers/address/     Device, driver (pairing + flow cards), pair view
 widgets/upcoming/    "Waste pickups" widget (the icons live in its public/icons)
 widgets/calendar/    "Pickup calendar" widget (loads the icons from widgets/upcoming)

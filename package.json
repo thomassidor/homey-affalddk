@@ -1,6 +1,6 @@
 {
   "name": "com.thomassidor.affalddk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Danish waste pickup schedules for Homey (port of briis/affalddk)",
   "main": "app.js",
   "private": true,

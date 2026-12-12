@@ -43,5 +43,8 @@
     "no_device": "Vælg en adresse i widgettens indstillinger",
     "no_pickups": "Ingen kommende tømninger",
     "unavailable": "Tømningsdata er ikke tilgængelige"
+  },
+  "ical": {
+    "calendar_name": "Affaldstømning"
   }
 }
