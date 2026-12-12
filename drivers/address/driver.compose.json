@@ -58,22 +58,12 @@
       "label": { "en": "Calendar (iCal)", "da": "Kalender (iCal)" },
       "children": [
         {
-          "id": "ical_url_remote",
+          "id": "ical_url",
           "type": "text",
           "label": { "en": "Calendar link", "da": "Kalenderlink" },
           "hint": {
-            "en": "Subscribe to this link in Google Calendar, Apple Calendar or Outlook to see the pickups there. It works from anywhere, through Homey's cloud. Anyone with the link can see the pickup days. Edits are undone.",
-            "da": "Abonnér på dette link i Google Kalender, Apple Kalender eller Outlook for at se tømningerne dér. Det virker overalt, gennem Homeys cloud. Alle med linket kan se tømmedagene. Ændringer fortrydes."
-          },
-          "value": ""
-        },
-        {
-          "id": "ical_url_local",
-          "type": "text",
-          "label": { "en": "Calendar link (home network)", "da": "Kalenderlink (hjemmenetværk)" },
-          "hint": {
-            "en": "The same calendar straight from Homey, for calendar apps on your home network only. Edits are undone.",
-            "da": "Den samme kalender direkte fra Homey, kun til kalenderapps på dit hjemmenetværk. Ændringer fortrydes."
+            "en": "Subscribe to this link in Apple Calendar, Outlook or another calendar app to see the pickups there. It comes straight from Homey, so it only updates while the device is on your home network. Google Calendar can't use it, as Google fetches calendars from its own servers. Anyone on your home network with the link can see the pickup days. Edits are undone.",
+            "da": "Abonnér på dette link i Apple Kalender, Outlook eller en anden kalenderapp for at se tømningerne dér. Det kommer direkte fra Homey, så det kun opdateres, mens enheden er på dit hjemmenetværk. Google Kalender kan ikke bruge det, da Google henter kalendere fra sine egne servere. Alle på dit hjemmenetværk med linket kan se tømmedagene. Ændringer fortrydes."
           },
           "value": ""
         },
@@ -97,10 +87,10 @@
         {
           "id": "ical_new_link",
           "type": "checkbox",
-          "label": { "en": "Make new calendar links", "da": "Lav nye kalenderlinks" },
+          "label": { "en": "Make a new calendar link", "da": "Lav et nyt kalenderlink" },
           "hint": {
-            "en": "Tick and save to replace both links. The old links stop working, so calendars subscribed to them stop updating.",
-            "da": "Sæt flueben og gem for at erstatte begge links. De gamle links holder op med at virke, så kalendere der abonnerer på dem ikke længere opdateres."
+            "en": "Tick and save to replace the link. The old link stops working, so calendars subscribed to it stop updating.",
+            "da": "Sæt flueben og gem for at erstatte linket. Det gamle link holder op med at virke, så kalendere der abonnerer på det ikke længere opdateres."
           },
           "value": false
         }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PickupEvent } from '../lib/affalddk';
-import { buildIcal, escapeText, foldLine, ICAL_ALARMS } from '../lib/ical';
+import { buildIcal, escapeText, foldLine, ICAL_ALARMS, icalTokenFromPath } from '../lib/ical';
 
 const names: Record<string, string> = { restaffaldmadaffald: 'Rest- og madaffald', papir: 'Papir', glas: 'Glas' };
 const opts = {
@@ -72,5 +72,19 @@ describe('escapeText / foldLine', () => {
     for (const part of folded.split('\r\n')) expect(Buffer.byteLength(part)).toBeLessThanOrEqual(75);
     expect(folded.replace(/\r\n /g, '')).toBe(line);
     expect(foldLine('SHORT:x')).toBe('SHORT:x');
+  });
+});
+
+describe('icalTokenFromPath', () => {
+  const token = 'd74582661f2d5171bd7e20be0f94e58d';
+  it('reads the token from the feed path, with or without .ics or a query', () => {
+    expect(icalTokenFromPath(`/ical/${token}.ics`)).toBe(token);
+    expect(icalTokenFromPath(`/ical/${token}`)).toBe(token);
+    expect(icalTokenFromPath(`/ical/${token.toUpperCase()}.ics?x=1`)).toBe(token);
+  });
+  it('rejects anything else', () => {
+    for (const url of [undefined, '/', '/ical/', `/ical/${token}x.ics`, '/ical/short.ics', `/other/${token}.ics`, `/ical/${token}.ics/..`]) {
+      expect(icalTokenFromPath(url)).toBeNull();
+    }
   });
 });

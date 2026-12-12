@@ -5,7 +5,7 @@ import {
   DateStr, fractionSummaries, FractionSummary, GarbageCollection, localParts, nextPickup, NextPickup,
   PickupEvent, upcomingByDate,
 } from '../../lib/affalddk';
-import { buildIcal, ICAL_ALARMS } from '../../lib/ical';
+import { buildIcal, ICAL_ALARMS, ICAL_PORT } from '../../lib/ical';
 import { daysText, fractionName, fractionTitle, Lang, longDate, shortDate, toLang } from '../../lib/names';
 
 const HOUR = 60 * 60 * 1000;
@@ -13,8 +13,6 @@ const HOUR = 60 * 60 * 1000;
 const RETRY_MS = [5 * 60_000, 15 * 60_000, HOUR, 3 * HOUR];
 /** Daily refetch window starts at this local hour (plus a per-device jitter) */
 const FETCH_HOUR = 3;
-/** The calendar links' read-only settings */
-const ICAL_URL_SETTINGS = ['ical_url_local', 'ical_url_remote'];
 
 export interface DeviceStore {
   municipality: string;
@@ -45,7 +43,7 @@ class AddressDevice extends Homey.Device {
     await this.ensureBaseCapabilities();
     if (this.events.length) await this.updateCapabilities(false);
     if (!this.icalToken) await this.setStoreValue('icalToken', newIcalToken());
-    await this.showIcalUrls().catch(this.error);
+    await this.showIcalUrl().catch(this.error);
 
     // Hourly tick shortly after the hour: day rollover, switch hour, daily refetch.
     const msToNextHour = HOUR - (Date.now() % HOUR) + 30_000;
@@ -225,18 +223,15 @@ class AddressDevice extends Homey.Device {
     });
   }
 
-  /** The feed's links: on the home network, and through Homey's cloud from anywhere. */
-  async icalUrls(): Promise<{ local: string; remote: string }> {
-    const path = `/api/app/${this.homey.manifest.id}/ical/${this.icalToken}.ics`;
-    const [address, homeyId] = await Promise.all([this.homey.cloud.getLocalAddress(), this.homey.cloud.getHomeyId()]);
-    return { local: `http://${address.replace(/:80$/, '')}${path}`, remote: `https://${homeyId}.connect.athom.com${path}` };
+  /** The feed's link, served by the app's own web server on the home network. */
+  async icalUrl(): Promise<string> {
+    const address = (await this.homey.cloud.getLocalAddress()).replace(/:\d+$/, '');
+    return `http://${address}:${ICAL_PORT}/ical/${this.icalToken}.ics`;
   }
 
-  private async showIcalUrls(): Promise<void> {
-    const { local, remote } = await this.icalUrls();
-    if (this.getSetting('ical_url_local') !== local || this.getSetting('ical_url_remote') !== remote) {
-      await this.setSettings({ ical_url_local: local, ical_url_remote: remote });
-    }
+  private async showIcalUrl(): Promise<void> {
+    const url = await this.icalUrl();
+    if (this.getSetting('ical_url') !== url) await this.setSettings({ ical_url: url });
   }
 
   async onSettings({ newSettings, changedKeys }: {
@@ -247,11 +242,11 @@ class AddressDevice extends Homey.Device {
 
     const newLink = changedKeys.includes('ical_new_link') && !!newSettings.ical_new_link;
     if (newLink) await this.setStoreValue('icalToken', newIcalToken());
-    // The links are there to copy: an edit is undone, and a new link shown, once the settings are saved
-    if (newLink || changedKeys.some((k) => ICAL_URL_SETTINGS.includes(k))) {
+    // The link is there to copy: an edit is undone, and a new link shown, once the settings are saved
+    if (newLink || changedKeys.includes('ical_url')) {
       this.homey.setTimeout(async () => {
         if (newLink) await this.setSettings({ ical_new_link: false }).catch(this.error);
-        await this.showIcalUrls().catch(this.error);
+        await this.showIcalUrl().catch(this.error);
       }, 500);
     }
   }

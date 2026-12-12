@@ -21,6 +21,18 @@ export interface IcalOptions {
   now?: Date;
 }
 
+/**
+ * The app's own web server for the feed, on the home network. Homey's app API can't
+ * serve it (it sends every answer as JSON), and the app's files are read-only.
+ */
+export const ICAL_PORT = 8090;
+
+/** The calendar link token in a request path ("/ical/<token>.ics"), or null. */
+export function icalTokenFromPath(url: string | undefined): string | null {
+  const m = /^\/ical\/([0-9a-f]{32})(?:\.ics)?(?:\?.*)?$/i.exec(url ?? '');
+  return m ? m[1].toLowerCase() : null;
+}
+
 /** Alarm choices of the device setting `ical_alarm`. */
 export const ICAL_ALARMS: Record<string, string> = {
   same_day_06: 'PT6H',

@@ -77,9 +77,9 @@ The day counts are logged in Insights. The device's settings let you choose when
 
 ### In your calendar
 
-Each address has a calendar link (iCal) in its settings. Subscribe to it in Google Calendar, Apple Calendar or Outlook, and every pickup shows up as an all-day event per waste type. You can have a reminder on each event, the day before at 18:00 or 20:00 or the same morning at 06:00 or 07:00.
+Each address has a calendar link (iCal) in its settings. Subscribe to it in Apple Calendar, Outlook or another calendar app, and every pickup shows up as an all-day event per waste type. You can have a reminder on each event, the day before at 18:00 or 20:00 or the same morning at 06:00 or 07:00.
 
-There are two links. The first goes through Homey's cloud and works anywhere, also for Google Calendar, which fetches the feed from Google's servers. The second goes straight to Homey and only works on your home network. Anyone with a link can see your pickup days. *Make new calendar links* replaces both, and the old ones stop working.
+The calendar comes straight from Homey (port 8090), so it only updates while your phone or computer is on your home network. Google Calendar can't use it, because Google fetches calendars from its own servers on the internet. Anyone on your home network with the link can see your pickup days. *Make a new calendar link* replaces it, and the old one stops working.
 
 ## Getting started
 
@@ -173,7 +173,7 @@ Homey talks directly to three kinds of service, with no server of ours in betwee
 - **The national address register** (Klimadatastyrelsen's Adressevælger) gets the address search for a few systems (Aarhus, Odder, Skanderborg and Tønder).
 - **dawa.companydata.dk** gets Homey's location when you add an address, to suggest your municipality.
 
-Your calendar app fetches the calendar link from Homey, through Homey's cloud unless you use the home network link.
+Your calendar app fetches the calendar link straight from Homey, on your home network.
 
 There's no account and no tracking.
 

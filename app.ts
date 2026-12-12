@@ -1,5 +1,7 @@
+import http from 'http';
 import Homey from 'homey';
 import { addDays, diffDays, localParts, setMissingTypeLogger, weekday } from './lib/affalddk';
+import { ICAL_PORT, icalTokenFromPath } from './lib/ical';
 import { widgetIconPath } from './lib/icons';
 import {
   daysText, fractionName, longDate, monthName, toLang, weekdayLetters,
@@ -62,6 +64,8 @@ export interface CalendarData {
 }
 
 class AffaldApp extends Homey.App {
+  private icalServer?: http.Server;
+
   async onInit(): Promise<void> {
     setMissingTypeLogger((msg) => this.log(`[unknown waste type] ${msg}`));
 
@@ -88,14 +92,39 @@ class AffaldApp extends Homey.App {
     };
     for (let i = 1; i <= 8; i++) overview.registerSettingAutocompleteListener(`type${i}`, typeAutocomplete);
 
+    this.startIcalServer();
     this.log('Affald DK started');
   }
 
-  /** The iCalendar feed of the address with this calendar link token. */
-  getIcal(token: string): string {
-    const device = token ? this.addressDevices().find((d) => d.icalToken === token) : undefined;
-    if (!device) throw new Error('Not found');
-    return device.icalFeed();
+  async onUninit(): Promise<void> {
+    this.icalServer?.close();
+  }
+
+  /** The calendar feeds, at http://<homey>:ICAL_PORT/ical/<token>.ics on the home network. */
+  private startIcalServer(): void {
+    const server = http.createServer((req, res) => {
+      const token = req.method === 'GET' || req.method === 'HEAD' ? icalTokenFromPath(req.url) : null;
+      const device = token ? this.addressDevices().find((d) => d.icalToken === token) : undefined;
+      if (!device) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found\n');
+        return;
+      }
+      try {
+        const body = device.icalFeed();
+        res.writeHead(200, {
+          'Content-Type': 'text/calendar; charset=utf-8',
+          'Content-Disposition': 'inline; filename="affald.ics"',
+          'Cache-Control': 'no-cache',
+          'Content-Length': Buffer.byteLength(body),
+        }).end(req.method === 'HEAD' ? undefined : body);
+      } catch (err) {
+        this.error('Calendar feed failed:', (err as Error).message);
+        res.writeHead(500).end();
+      }
+    });
+    server.on('error', (err) => this.error(`Calendar server on port ${ICAL_PORT}:`, err.message));
+    server.listen(ICAL_PORT);
+    this.icalServer = server;
   }
 
   addressDevices(): AddressDevice[] {

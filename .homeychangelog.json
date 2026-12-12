@@ -12,7 +12,7 @@
     "da": "Ny Affaldsoverblik-widget: alle affaldstypernes ikoner med dage til tømning, de førstkommende først. Vælg hvilke affaldstyper den viser, og brug den kompakte udgave til små pladser."
   },
   "1.2.0": {
-    "en": "Pickups in your calendar: each address has a calendar link (iCal) to subscribe to in Google Calendar, Apple Calendar or Outlook, with an event per waste type and an optional reminder. Find the links in the address's settings.",
-    "da": "Tømninger i din kalender: hver adresse har et kalenderlink (iCal), som du kan abonnere på i Google Kalender, Apple Kalender eller Outlook, med en begivenhed pr. affaldstype og en valgfri påmindelse. Du finder linkene i adressens indstillinger."
+    "en": "Pickups in your calendar: each address has a calendar link (iCal) to subscribe to in Apple Calendar, Outlook or another calendar app on your home network, with an event per waste type and an optional reminder. Find the link in the address's settings.",
+    "da": "Tømninger i din kalender: hver adresse har et kalenderlink (iCal), som du kan abonnere på i Apple Kalender, Outlook eller en anden kalenderapp på dit hjemmenetværk, med en begivenhed pr. affaldstype og en valgfri påmindelse. Du finder linket i adressens indstillinger."
   }
 }

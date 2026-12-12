@@ -28,7 +28,7 @@ lib/affalddk/        Port of pyaffalddk (no Homey imports)
   summary.ts         Per-type next date, "next pickup" with switch hour
 lib/names.ts         Localised waste type and day names
 lib/icons.ts         Waste type icons (upstream's), for the widgets and pairing
-lib/ical.ts          iCalendar feed of an address's pickups (served by api.ts, GET /ical/:token, public)
+lib/ical.ts          iCalendar feed of an address's pickups (app.ts serves it on port 8090, /ical/<token>.ics)
 drivers/address/     Device, driver (pairing + flow cards), pair view
 widgets/upcoming/    "Waste pickups" widget (the icons live in its public/icons)
 widgets/calendar/    "Pickup calendar" widget (loads the icons from widgets/upcoming)
@@ -84,6 +84,10 @@ Everything visual is rendered from HTML with headless Edge or Chrome (`scripts/r
 | `npm run store-images` | The App Store images (`assets/images/`) and driver images |
 
 The store art comes from `dev/store-art.src.html` (direction D, "Mosaik"). Build the page with `node scripts/build-store-art.mjs` before rendering it.
+
+## Calendar feed
+
+The feed is served by the app's own `http` server on port 8090 (`ICAL_PORT`), not the app's Web API. Tested on a Homey Pro (13.6.0, 2026-12-12): a public app API route answers with `application/json` and the calendar as a quoted string, which calendar apps can't read. The app's folder (`/app`), which Homey serves at `/app/<appId>/assets/…` and through the cloud relay, isn't writable (`EACCES`). A server on a port is reachable on the home network and answers with `text/calendar`.
 
 ## Provider status (2026-11-24)
 

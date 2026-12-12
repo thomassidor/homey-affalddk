@@ -59,12 +59,5 @@
       "renovation",
       "kommune"
     ]
-  },
-  "api": {
-    "getIcal": {
-      "method": "GET",
-      "path": "/ical/:token",
-      "public": true
-    }
   }
 }
