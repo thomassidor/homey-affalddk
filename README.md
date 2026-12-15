@@ -181,6 +181,24 @@ There's no account and no tracking.
 
 Affald DK henter tømmekalenderen for din adresse direkte fra kommunens affaldssystem. Den viser den på dit Homey-dashboard som en liste eller en kalender, og kan minde dig om at sætte skraldespanden ud aftenen før. 93 kommuner understøttes. App'en bygger på [Affaldshåndtering DK](https://github.com/briis/affalddk) af Bjarne Riis og TermeHansen.
 
+## More Homey apps
+By the same maker, for the same home.
+
+<table>
+<tr>
+<td width="96"><a href="https://widgetkeeper.thomassidor.com/"><img src="docs/related/widgetkeeper.svg" width="80" alt="Widgetkeeper"></a></td>
+<td><a href="https://widgetkeeper.thomassidor.com/"><b>Widgetkeeper</b></a>: Extra dashboard widgets for Homey Pro, made to sit naturally next to Homey's own: energy, climate, lights, cameras and more, on Homey's dashboards or on web dashboards in any browser.</td>
+</tr>
+<tr>
+<td width="96"><a href="https://lightkeeper.thomassidor.com/"><img src="docs/related/lightkeeper.png" width="80" alt="Lightkeeper"></a></td>
+<td><a href="https://lightkeeper.thomassidor.com/"><b>Lightkeeper</b></a>: Control any lights from any remote, put them on a timer, and let them follow the colour of the day, without building a single Flow.</td>
+</tr>
+<tr>
+<td width="96"><a href="https://panelkeeper.thomassidor.com/"><img src="docs/related/panelkeeper.svg" width="80" alt="Panelkeeper"></a></td>
+<td><a href="https://panelkeeper.thomassidor.com/"><b>Panelkeeper</b></a>: Self-hosted management for wall-mounted tablets: set a tablet up once, then run it from a web page and from Homey, without a cloud service.</td>
+</tr>
+</table>
+
 ## Development
 
 See [docs/development.md](docs/development.md) for the code layout and tests. It also covers how to pull in upstream changes and render the graphics. Bug reports and pull requests are welcome in [this repository's issues](https://github.com/thomassidor/homey-affalddk/issues). Missing waste types belong upstream, as described above.
