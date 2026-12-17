@@ -68,7 +68,8 @@
       "Metal"
     ],
     "juletrae": [
-      "Juletræ"
+      "Juletræ",
+      "Afhentning af juletræ"
     ],
     "madaffald": [
       "Madaffald",
@@ -124,18 +125,33 @@
       "Papir, pap og tekstilaffald"
     ],
     "pappi": [
-      "Plast MDK og papir",
       "PAPPI",
       "Plast/MD-karton/PP",
-      "Plast/Papir",
       "Plast/mad- og drikkekarton og pap/papir",
-      "Papir/Plast og kartoner",
-      "Papir- Plast/Mad- og Drikkekartoner",
-      "Plast og Mad- & drikkekartoner/Papir",
       "Plast, Mad- og drikkekartoner, Småt Pap og Papir",
       "Papir & Pap / Plast & MDK",
       "Plast & MD-Karton / PP",
       "Papir/Pap/Plast/Mad-drikkekarton"
+    ],
+    "papirplast": [
+      "Papir/plast",
+      "Papir/Plast & MDK",
+      "Papir/Plast og kartoner",
+      "Papir- Plast/Mad- og Drikkekartoner",
+      "Plast MDK og papir",
+      "Plast/Papir",
+      "Plast og Mad- & drikkekartoner/Papir",
+      "240 L - Plast og Papir (1 stk.)",
+      "240 l Plast+MDK/Papir - Egenløsning (1 stk.)",
+      "240 l Plast+MDK/Papir - Egenløsning (Privat) (1 stk.)",
+      "370 l Plast+MDK/Papir - Egenløsning (1 stk.)",
+      "370 l Plast+MDK/Papir - Egenløsning (Privat) (1 stk.)",
+      "Papir/Plast og MDK 240 l - 2-kammer (1 stk.)",
+      "Plast/papir",
+      "Plast/papir (1 stk.)",
+      "Plast/papir, afstand over 5 meter (1 stk.)",
+      "Plast+MDK/Papir",
+      "plast og papir"
     ],
     "plast": [
       "Plast - Obligatorisk min. 1 spand",
@@ -146,7 +162,8 @@
       "Plast & mad- og drikkekartoner",
       "Plast/ Mad- og drikkekartoner",
       "Plast og MDK",
-      "Genbrug - blåt låg"
+      "Genbrug - blåt låg",
+      "Plast/Drikkekarton"
     ],
     "plastmdkglasmetal": [
       "Plast og drikkekarton – Glas og metal",
@@ -173,7 +190,9 @@
       "Industri Restaffald",
       "Restaffald",
       "Restaffald // Batterier og Småt Elektronik",
-      "Rest"
+      "Rest",
+      "600L restaffald ugetømning",
+      "240 L restaffald ugetømning"
     ],
     "restaffaldmadaffald": [
       "Restaffald-Madaffald",
@@ -354,25 +373,16 @@
       "pap, papir, tekstil & metal og glas"
     ],
     "pappi": [
-      "240 L - Plast og Papir (1 stk.)",
       "240 L. PMDK/PP 3 ugers tømning (1 stk.)",
       "240 l PMDK/PP 3 ugers tømning (1 stk.)",
-      "240 l Plast+MDK/Papir - Egenløsning (1 stk.)",
-      "240 l Plast+MDK/Papir - Egenløsning (Privat) (1 stk.)",
       "240 liter - Plast, MDK, papir, pap – tømmes hver 2. uge (1 stk.)",
       "240L genbrug (1 stk.)",
-      "370 l Plast+MDK/Papir - Egenløsning (1 stk.)",
-      "370 l Plast+MDK/Papir - Egenløsning (Privat) (1 stk.)",
       "PMDK/PP",
       "PP/MDK-plast 240 l (hver 2. uge) (1 stk.)",
-      "Papir & småt pap",
-      "papir/plast og kartoner",
-      "Papir/Plast og MDK 240 l - 2-kammer (1 stk.)",
-      "Plast/papir",
-      "Plast/papir (1 stk.)",
-      "Plast/papir, afstand over 5 meter (1 stk.)",
-      "Plast+MDK/Papir",
-      "plast og papir"
+      "Papir & småt pap"
+    ],
+    "papirplast": [
+      "papir/plast og kartoner"
     ],
     "plast": [
       "Plast",
@@ -408,16 +418,20 @@
       "Genbrugsbeholder, 190 ltr (1 stk.)",
       "Genbrugsspand, 240L (2-delt) (1 stk.)",
       "plast, MDK/metal, glas",
-      "Genbrugsbeholder PMDK/MG-240L/3uge (1 stk.)"
+      "Genbrugsbeholder PMDK/MG-240L/3uge (1 stk.)",
+      "Dobbelt Genbrugsbeholder"
     ],
     "restaffald": [
       "rest",
       "9505: 770 L restaffald uge (2 stk.)",
-      "Restaffald"
+      "Restaffald",
+      "Enkeltbeholder - Ekstra - Restaffald"
     ],
     "restaffaldmadaffald": [
       "*190 l rød, 14 dags tømning (1 stk.)",
       "240 liter mad- og restaffald - 2 rum",
+      "240 L todelt skraldespand med sæson tømning ved sommerhuse",
+      "240 L todelt skraldespand tømning ved sommerhuse",
       "energi",
       "(M/R)",
       "Mad- og restaffald",

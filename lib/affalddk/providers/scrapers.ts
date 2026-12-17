@@ -14,15 +14,18 @@ const FIREFOX_UA = 'Mozilla/5.0 (X11; Linux x86_64; rv:139.0) Gecko/20100101 Fir
 export function nextUpcomingDayMonth(dateStr: string, today: DateStr): DateStr | null {
   const year = Number(today.slice(0, 4));
   const candidates: DateStr[] = [];
-  for (const part of dateStr.split(',')) {
-    const m = part.trim().match(/^(\d{1,2})-(\d{1,2})$/);
+  for (const raw of dateStr.split(',')) {
+    // Ikast-Brande flags holiday collections with trailing asterisks
+    // ("22-12*", "20-12****"), one star per affected pickup.
+    const m = raw.trim().replace(/\*+$/, '').trim().match(/^(\d{1,2})-(\d{1,2})$/);
     if (!m) continue;
-    const thisYear = ymd(year, +m[2], +m[1]);
-    if (!isValidDate(thisYear)) continue;
-    if (thisYear >= today) candidates.push(thisYear);
-    else {
-      const next = ymd(year + 1, +m[2], +m[1]);
-      if (isValidDate(next)) candidates.push(next);
+    // This year first; a past date, or 29-2 outside a leap year, moves to next year.
+    for (const y of [year, year + 1]) {
+      const d = ymd(y, +m[2], +m[1]);
+      if (isValidDate(d) && d >= today) {
+        candidates.push(d);
+        break;
+      }
     }
   }
   return candidates.length ? candidates.sort()[0] : null;
@@ -307,6 +310,11 @@ export class IkastBrandeAPI extends ProviderBase {
       json: { hiddenPrevController: 'Tomningsinfo', hiddenPrevAction: 'Index', hiddenSiteType: 'R', hiddenId: addressId },
       text: true,
     });
+    return this.parseTable(html);
+  }
+
+  /** The "Mine ordninger" table -> one row per container with its next pickup. */
+  parseTable(html: string): MaterielRow[] {
     const $ = cheerio.load(html);
     const table = $('table').first();
     const headers = table.find('tr').first().children('th, td').toArray().map((c) => textStrip(c));

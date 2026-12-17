@@ -60,6 +60,9 @@ export function cleanFractionString(item: string): string[] {
   fixed = rstripChars(fixed, ' -');
   fixed = lstripChars(fixed, '- ');
   fixed = lstripChars(fixed, '*');
+  // Removing a word can leave an empty separator behind ("enkeltbeholder -
+  // ekstra - restaffald" becomes "enkeltbeholder -  - restaffald").
+  fixed = fixed.replace(/(\s*-\s*){2,}/g, ' - ');
   return [fixed.trim(), ...inParens];
 }
 
