@@ -8,6 +8,12 @@ import {
 import { buildIcal, ICAL_ALARMS, ICAL_PORT } from '../../lib/ical';
 import { daysText, fractionName, fractionTitle, Lang, longDate, shortDate, toLang } from '../../lib/names';
 
+/**
+ * Waste type keys upstream has replaced, old -> new. In 1.3.0 (upstream 3.7.0) paper +
+ * plastic bins without cardboard moved from "pappi" to "papirplast".
+ */
+const REPLACED_KEYS: Record<string, string> = { pappi: 'papirplast' };
+
 const HOUR = 60 * 60 * 1000;
 /** Retry delays after a failed fetch */
 const RETRY_MS = [5 * 60_000, 15 * 60_000, HOUR, 3 * HOUR];
@@ -162,6 +168,14 @@ class AddressDevice extends Homey.Device {
     let changed = false;
     for (const s of summaries) {
       if (!known.has(s.key)) { known.add(s.key); changed = true; }
+    }
+    // A waste type upstream split off from another: once the address gets the new
+    // one and no longer the old one, drop the old capability instead of leaving it empty.
+    for (const [oldKey, newKey] of Object.entries(REPLACED_KEYS)) {
+      if (!known.has(oldKey) || !summaries.some((x) => x.key === newKey) || summaries.some((x) => x.key === oldKey)) continue;
+      known.delete(oldKey);
+      changed = true;
+      if (this.hasCapability(`days_until.${oldKey}`)) await this.removeCapability(`days_until.${oldKey}`).catch(this.error);
     }
     if (changed) await this.setStoreValue('knownKeys', [...known]);
 
