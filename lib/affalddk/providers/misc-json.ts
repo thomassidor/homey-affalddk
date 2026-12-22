@@ -51,10 +51,23 @@ export class ProvasAPI extends ProviderBase {
     return this.token ?? '';
   }
 
+  /** Run a request with the login token; if the provider rejects it (expired), log in again once. */
+  private async withToken<T>(request: (headers: Record<string, string>) => Promise<T>): Promise<T> {
+    const reused = !!this.token;
+    try {
+      return await request({ 'X-API-Key': await this.getToken() });
+    } catch (err) {
+      if (!reused || !(err instanceof AffaldDKNoConnection) || (err.status !== 401 && err.status !== 403)) throw err;
+      this.token = undefined;
+      return request({ 'X-API-Key': await this.getToken() });
+    }
+  }
+
   async getAddressList(zipcode: string, street: string, houseNumber: string): Promise<string[]> {
-    const headers = { 'X-API-Key': await this.getToken() };
     const search = `${street} ${houseNumber}, ${zipcode}`.trim();
-    const data = await this.http.get(`${this.urlBase}property/`, { params: { search, limit: 100 }, headers, preHeaders: this.preHeaders });
+    const data = await this.withToken((headers) => this.http.get(`${this.urlBase}property/`, {
+      params: { search, limit: 100 }, headers, preHeaders: this.preHeaders,
+    }));
     this.addressList = {};
     for (const item of data) {
       item.name = item.location.name;
@@ -64,12 +77,11 @@ export class ProvasAPI extends ProviderBase {
   }
 
   async fetchRaw(addressId: string): Promise<any[]> {
-    const headers = { 'X-API-Key': await this.getToken() };
-    return this.http.get(`${this.urlBase}property/${addressId}/collection_log`, {
+    return this.withToken((headers) => this.http.get(`${this.urlBase}property/${addressId}/collection_log`, {
       params: { from_date: addDays(this.today, -1), to_date: addDays(this.today, 60) },
       headers,
       preHeaders: this.preHeaders,
-    });
+    }));
   }
 
   parse(raw: any[]): RawPickup[] {

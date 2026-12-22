@@ -85,6 +85,13 @@ class AddressDevice extends Homey.Device {
     return (this.getStoreValue('knownKeys') as string[] | null) ?? [];
   }
 
+  /** The key to use for a waste type chosen earlier (e.g. in a widget), if this address has moved to its replacement. */
+  currentKey(key: string): string {
+    const known = this.knownKeys;
+    const newKey = REPLACED_KEYS[key];
+    return newKey && !known.includes(key) && known.includes(newKey) ? newKey : key;
+  }
+
   getEvents(): PickupEvent[] {
     return this.events;
   }
@@ -94,11 +101,9 @@ class AddressDevice extends Homey.Device {
   }
 
   next(): NextPickup | null {
-    const { date, hour, minute } = this.now();
+    const { date, hour } = this.now();
     return nextPickup(this.events, {
-      today: date, hour, minute,
-      switchHour: Number(this.getSetting('switch_hour') ?? 15),
-      dynamicIcon: !!this.getSetting('dynamic_icon'),
+      today: date, hour, switchHour: Number(this.getSetting('switch_hour') ?? 15),
     });
   }
 
@@ -270,7 +275,7 @@ class AddressDevice extends Homey.Device {
   async onSettings({ newSettings, changedKeys }: {
     oldSettings: Record<string, unknown>; newSettings: Record<string, unknown>; changedKeys: string[];
   }): Promise<void> {
-    // values depend on switch hour / icon setting; recompute after the settings are saved
+    // values depend on the switch hour; recompute after the settings are saved
     this.homey.setTimeout(() => this.updateCapabilities(false).catch(this.error), 500);
 
     const newLink = changedKeys.includes('ical_new_link') && !!newSettings.ical_new_link;

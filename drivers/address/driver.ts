@@ -16,12 +16,18 @@ class AddressDriver extends Homey.Driver {
 
   async onInit(): Promise<void> {
     this.registerFlowCards();
-    // Minute tick for the time-based reminder trigger
-    const msToNextMinute = 60_000 - (Date.now() % 60_000) + 1_000;
+    this.scheduleReminderTick();
+  }
+
+  /**
+   * Minute tick for the time-based reminder trigger, a second past each minute. Timed from
+   * the clock every time: an interval drifts, and would skip a minute now and then.
+   */
+  private scheduleReminderTick(): void {
     this.homey.setTimeout(() => {
+      this.scheduleReminderTick();
       this.reminderTick().catch(this.error);
-      this.homey.setInterval(() => this.reminderTick().catch(this.error), 60_000);
-    }, msToNextMinute);
+    }, 60_000 - (Date.now() % 60_000) + 1_000);
   }
 
   private get devicesTyped(): AddressDevice[] {

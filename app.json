@@ -18,7 +18,9 @@
   "category": [
     "tools"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:manager:geolocation"
+  ],
   "brandColor": "#2E7D32",
   "images": {
     "small": "/assets/images/small.png",
@@ -424,19 +426,6 @@
               "min": 0,
               "max": 23,
               "step": 1
-            },
-            {
-              "id": "dynamic_icon",
-              "type": "checkbox",
-              "label": {
-                "en": "Show waste type icon for next pickup",
-                "da": "Vis affaldstypens ikon for næste tømning"
-              },
-              "hint": {
-                "en": "Used by the dashboard widget. Otherwise a generic recycling icon is shown.",
-                "da": "Bruges af dashboard-widgetten. Ellers vises et generelt genbrugsikon."
-              },
-              "value": true
             }
           ]
         },

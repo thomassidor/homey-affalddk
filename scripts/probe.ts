@@ -21,9 +21,9 @@ async function main() {
   await gc.initAddress(info.addressId);
   if (args.includes("--raw")) console.log(JSON.stringify(await gc.api.getPickups(info.addressId)).slice(0, 1500));
   const events = await gc.getPickupEvents(info.addressId);
-  const { date, hour, minute } = localParts();
+  const { date, hour } = localParts();
   console.table(fractionSummaries(events, date));
-  console.log('next:', nextPickup(events, { today: date, hour, minute, dynamicIcon: true }));
+  console.log('next:', nextPickup(events, { today: date, hour, dynamicIcon: true }));
   console.log(`${events.length} events total`);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -30,9 +30,8 @@ export interface NextPickup {
 
 export interface SummaryOptions {
   today: DateStr;
-  /** current local hour (0-23); after switchHour today's pickups count as done for next_pickup */
+  /** current local hour (0-23); from switchHour on today's pickups count as done for next_pickup */
   hour: number;
-  minute?: number;
   switchHour?: number;
   dynamicIcon?: boolean;
 }
@@ -51,11 +50,12 @@ export function fractionSummaries(events: PickupEvent[], today: DateStr): Fracti
 }
 
 export function nextPickup(events: PickupEvent[], opts: SummaryOptions): NextPickup | null {
-  const { today, hour, minute = 0, switchHour = 15, dynamicIcon = false } = opts;
+  const { today, hour, switchHour = 15, dynamicIcon = false } = opts;
   const dates = [...new Set(events.map((e) => e.date))].sort();
   if (!dates.length) return null;
-  // upstream: now().time() > switch_time  (strictly after hh:00)
-  const afterSwitch = hour > switchHour || (hour === switchHour && minute > 0);
+  // From hh:00 on. Upstream switches strictly after hh:00, but the device updates once an hour,
+  // just after the hour, and would then only switch an hour late.
+  const afterSwitch = hour >= switchHour;
   let candidates = dates.filter((d) => (afterSwitch ? d > today : d >= today));
   // After the switch time every remaining pickup can be today's - fall back to them.
   if (!candidates.length) candidates = dates.filter((d) => d >= today);

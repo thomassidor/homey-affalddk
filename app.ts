@@ -104,12 +104,13 @@ class AffaldApp extends Homey.App {
   private startIcalServer(): void {
     const server = http.createServer((req, res) => {
       const token = req.method === 'GET' || req.method === 'HEAD' ? icalTokenFromPath(req.url) : null;
-      const device = token ? this.addressDevices().find((d) => d.icalToken === token) : undefined;
-      if (!device) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found\n');
-        return;
-      }
       try {
+        // Inside the try: throws while the driver is still starting
+        const device = token ? this.addressDevices().find((d) => d.icalToken === token) : undefined;
+        if (!device) {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found\n');
+          return;
+        }
         const body = device.icalFeed();
         res.writeHead(200, {
           'Content-Type': 'text/calendar; charset=utf-8',
@@ -185,7 +186,7 @@ class AffaldApp extends Homey.App {
     for (const e of device.getEvents()) {
       if (e.date >= today && (!next.has(e.key) || e.date < next.get(e.key)!)) next.set(e.key, e.date);
     }
-    const keys = chosen.length ? [...new Set(chosen)] : this.overviewKeys(device);
+    const keys = chosen.length ? [...new Set(chosen.map((k) => device.currentKey(k)))] : this.overviewKeys(device);
     if (!keys.length) {
       const unavailable = !device.getAvailable();
       return {

@@ -17,7 +17,9 @@
   "category": [
     "tools"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:manager:geolocation"
+  ],
   "brandColor": "#2E7D32",
   "images": {
     "small": "/assets/images/small.png",

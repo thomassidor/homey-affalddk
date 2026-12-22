@@ -137,14 +137,15 @@ function checked(y: number, m: number, d: number): DateStr | null {
 
 /**
  * Weekday name (Danish) + ISO week number -> date. week -1: next date with that
- * weekday in an odd week; -2: in an even week (searching 2 weeks ahead).
+ * weekday in an odd week; -2: in an even week (searching 3 weeks ahead: weeks 53
+ * and 1 are both odd, so even weeks can be 3 weeks apart around New Year).
  */
 export function weekdayWeekToDate(weekdayName: string, weekNumber: number, year: number | undefined, todayStr: DateStr): DateStr | null {
   const idx = WEEKDAYS.map((d) => d.toLowerCase()).indexOf(weekdayName.toLowerCase());
   if (idx < 0) return null;
   if (weekNumber < 0) {
     const remain = weekNumber === -2 ? 0 : 1;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 21; i++) {
       const candidate = addDays(todayStr, i);
       if (weekday(candidate) === idx && isoWeek(candidate).week % 2 === remain) return candidate;
     }
