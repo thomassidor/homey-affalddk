@@ -1,5 +1,6 @@
 /** Smaller JSON providers: Vest Forbrænding, Provas, RenoSyd, Aarhus, Odense, Kolding, Ikast-Brande search. */
 import { addDays, parseDate } from '../dates';
+import { AffaldDKNoConnection } from '../errors';
 import { pyQuote } from '../parsers/html';
 import { parseIcs } from '../parsers/ics';
 import { splitIcalGarbageTypes } from '../fractions';
@@ -95,7 +96,8 @@ export class RenoSydAPI extends ProviderBase {
 
   async fetchRaw(addressId: string): Promise<any[]> {
     const data = await this.http.get(`${this.urlBase}/toemmekalender`, { params: { nummer: addressId } });
-    return data[0]['planlagtetømninger'];
+    if (!Array.isArray(data) || !data.length) throw new AffaldDKNoConnection('RenoSyd: empty calendar response');
+    return data[0]['planlagtetømninger'] ?? [];
   }
 
   parse(raw: any[]): RawPickup[] {
@@ -111,7 +113,8 @@ export class AarhusAffaldAPI extends ProviderBase {
 
   async fetchRaw(addressId: string): Promise<any[]> {
     const data = await this.http.get(`https://portal-api.kredslob.dk/api/calendar/address/${addressId}`);
-    return data[0].plannedLoads;
+    if (!Array.isArray(data) || !data.length) throw new AffaldDKNoConnection('Kredsløb: empty calendar response');
+    return data[0].plannedLoads ?? [];
   }
 
   parse(raw: any[]): RawPickup[] {

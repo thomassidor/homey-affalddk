@@ -1,5 +1,5 @@
 import { parseDate } from '../dates';
-import { ProviderBase, ProviderContext, RawPickup } from './base';
+import { MAX_SEARCH_PAGES, ProviderBase, ProviderContext, RawPickup } from './base';
 
 const URL_BASE = 'https://www.affaldonline.dk/api/address/';
 
@@ -20,7 +20,7 @@ export class AffaldOnlineAPI extends ProviderBase {
     const params = { q: `${street} ${houseNumber}`.trim(), page: 1 };
     let page = await this.http.get(`${URL_BASE}search`, { params, headers: this.headers });
     const data = [...page.results];
-    while (page.results.length === 50) {
+    while (page.results.length === 50 && params.page < MAX_SEARCH_PAGES) {
       params.page += 1;
       page = await this.http.get(`${URL_BASE}search`, { params, headers: this.headers });
       data.push(...page.results);

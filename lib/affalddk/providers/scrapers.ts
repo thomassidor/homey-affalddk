@@ -1,6 +1,7 @@
 /** Providers that scrape HTML (or a PDF): København, RenoDjurs, Herning, AffaldOnline web/PDF, Ikast-Brande, WasteWatch. */
 import { DateStr, isoWeek, parseDate, weekdayWeekToDate, ymd, isValidDate } from '../dates';
 import { AffaldDKNoConnection } from '../errors';
+import { reportMissingType } from '../fractions';
 import { cheerio, childTags, htmlUnescape, pyQuoteCp1252, textRaw, textStrip } from '../parsers/html';
 import { parseAffaldonlinePdf } from '../parsers/pdf';
 import { ProviderBase, RawPickup, splitHousenumber } from './base';
@@ -247,12 +248,13 @@ export class AffaldOnlineWeb extends ProviderBase {
 
 /**
  * affaldonline.dk calendar where the only data source is a yearly PDF
- * (Fanø, Middelfart, Nyborg, Sorø). Parsed years are cached for 7 days.
+ * (Fanø, Middelfart, Nyborg, Sorø). Parsed years are cached for 7 days; a year
+ * that gave no pickups (not published yet, or the download failed) is not cached.
  */
 export class AffaldOnlinePdfAPI extends AffaldOnlineWeb {
   static readonly PDF_REFRESH_DAYS = 7;
   private pdfCache = new Map<string, { fetched: DateStr; calendar: Map<DateStr, Set<string>> }>();
-  warn: (msg: string) => void = () => {};
+  warn: (msg: string) => void = (msg) => reportMissingType(`affaldonline PDF (${this.municipalityId}): ${msg}`);
 
   private async getPdfCalendar(addressId: string, year: number): Promise<Map<DateStr, Set<string>>> {
     const html = await this.http.post<string>(`${this.urlBase}/showInfo.php`, { form: { values: addressId }, text: true });
@@ -280,7 +282,10 @@ export class AffaldOnlinePdfAPI extends AffaldOnlineWeb {
       let cached = this.pdfCache.get(key);
       if (!cached || daysBetween(cached.fetched, today) >= AffaldOnlinePdfAPI.PDF_REFRESH_DAYS) {
         cached = { fetched: today, calendar: await this.getPdfCalendar(addressId, year) };
-        this.pdfCache.set(key, cached);
+        // An empty year is asked for again on the next fetch: next year's PDF can appear any day,
+        // and caching it empty would leave the address without pickups after New Year.
+        if (cached.calendar.size) this.pdfCache.set(key, cached);
+        else this.pdfCache.delete(key);
       }
       for (const [date, fractions] of cached.calendar) {
         for (const fraction of fractions) results.push({ Materiel: fraction, 'Tømningsdag': date });
@@ -368,8 +373,10 @@ export class WasteWatchAPI extends ProviderBase {
     const [number, letter] = splitHousenumber(item.husnr ?? '');
     const road = item.vejnavn ?? '';
     const zipcode = item.postnr ?? '';
-    let url = `https://wastewatch.forsyningonline.dk/prod/${this.providerId}?$filter=roadName eq '${road}' and houseNumber eq ${number} and postCode eq '${zipcode}'`;
-    if (letter) url += ` and Letter eq '${letter}'`;
+    // OData string literals: a quote is written twice
+    const lit = (v: string) => `'${v.replace(/'/g, "''")}'`;
+    let url = `https://wastewatch.forsyningonline.dk/prod/${this.providerId}?$filter=roadName eq ${lit(road)} and houseNumber eq ${number} and postCode eq ${lit(zipcode)}`;
+    if (letter) url += ` and Letter eq ${lit(letter)}`;
     let data = await this.http.get(url);
     if (!(data?.wastewatch ?? []).length && this.providerId === 'tonfor') {
       // tonfor.dk has trouble with lettered addresses; look the feed URL up on their site

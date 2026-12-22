@@ -39,6 +39,9 @@ export function upcoming(dates: Array<DateStr | null>, today: DateStr, n = 2): D
   return (dates.filter((d): d is DateStr => !!d && d >= today)).sort().slice(0, n);
 }
 
+/** Upper bound for paged address searches, in case a server ignores the page number. */
+export const MAX_SEARCH_PAGES = 20;
+
 export abstract class ProviderBase {
   addressList: Record<string, AddressEntry> = {};
 

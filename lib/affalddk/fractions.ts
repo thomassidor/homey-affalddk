@@ -14,6 +14,8 @@ export const MISSING_TYPE = 'missing-type';
 export type MissingTypeLogger = (msg: string) => void;
 let missingLogger: MissingTypeLogger = () => {};
 export function setMissingTypeLogger(fn: MissingTypeLogger): void { missingLogger = fn; }
+/** Report data the mapping can't place (also used by the affaldonline PDF parser). */
+export function reportMissingType(msg: string): void { missingLogger(msg); }
 
 const STRIP_LIST = [...WEEKDAYS, ...STRIPS].map((s) => s.toLowerCase());
 const RE_RAW_C = RE_RAW.map((r) => pyRegex(r, 'g'));
