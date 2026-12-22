@@ -10,20 +10,30 @@ report of newer upstream commits (git only, no upstream code is run):
   ignored   Home Assistant integration, CI, docs
 
 Exit code 0 = something to look at, 3 = nothing relevant (only ignored commits or none).
-The weekly .github/workflows/upstream-watch.yml turns the report into an issue.
+The weekly .github/workflows/upstream-watch.yml turns the report into an issue, with upstream_watch.py.
 """
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
+MARKER = 'lib/affalddk/data/upstream.json'
 UPSTREAM = 'https://github.com/briis/affalddk'
 COMP = 'custom_components/affalddk/'
 LIB = COMP + 'pyaffalddk/'
 DATA_FILES = {LIB + 'const.py', LIB + 'municipalities.py', LIB + 'supported_items.json'}
 DATA_DIRS = (COMP + 'i18n/', COMP + 'images/', 'tests/data/')
+
+
+class Commit(NamedTuple):
+    sha: str
+    date: str
+    subject: str
+    kind: str
+    touched: str
 
 
 def git(src: Path, *args: str) -> str:
@@ -44,48 +54,82 @@ def safe(subject: str) -> str:
     return subject.replace('@', '@​').replace('<', '&lt;')
 
 
-def main(src: Path, out: Path | None) -> int:
-    base = json.loads((ROOT / 'lib' / 'affalddk' / 'data' / 'upstream.json').read_text())['commit']
-    head = git(src, 'rev-parse', 'HEAD').strip()
+def commits_since(src: Path, base: str) -> list[Commit]:
+    """Upstream commits after base, oldest first, without merges."""
     log = git(src, 'log', '--reverse', '--no-merges', '--format=%x00%H%x09%cs%x09%s', '--name-only', f'{base}..HEAD')
-
-    groups: dict[str, list[str]] = {'provider': [], 'data': [], 'ignored': []}
+    out = []
     for entry in filter(None, log.split('\0')):
         header, *files = [l for l in entry.splitlines() if l]
         sha, date, subject = header.split('\t', 2)
         kinds = {kind(f) for f in files} or {'ignored'}
         k = 'provider' if 'provider' in kinds else 'data' if 'data' in kinds else 'ignored'
         touched = ', '.join(f'`{f.removeprefix(LIB).removeprefix(COMP)}`' for f in files if kind(f) == k)
-        line = f'- {"" if k == "ignored" else "[ ] "}{date} [{sha[:7]}]({UPSTREAM}/commit/{sha}) {safe(subject)}'
-        groups[k].append(line + (f' ({touched})' if touched and k != 'ignored' else ''))
+        out.append(Commit(sha, date, subject, k, touched if k != 'ignored' else ''))
+    return out
 
-    relevant = bool(groups['provider'] or groups['data'])
-    md = [f'Upstream [briis/affalddk]({UPSTREAM}) has moved from '
-          f'[{base[:7]}]({UPSTREAM}/commit/{base}) (last sync) to '
-          f'[{head[:7]}]({UPSTREAM}/commit/{head}). '
-          f'[Full diff]({UPSTREAM}/compare/{base[:7]}...{head[:7]})', '']
-    if groups['provider']:
-        md += ['### Provider code: port by hand', 'Compare with `lib/affalddk/` and port what applies.', '',
-               *groups['provider'], '']
-    if groups['data']:
-        md += ['### Data: re-run the sync', '```bash',
-               'python -I scripts/sync_upstream.py ../affalddk && npm test', '```', '', *groups['data'], '']
-    if groups['ignored']:
-        md += ['<details><summary>Ignored (Home Assistant, CI, docs): '
-               f'{len(groups["ignored"])} commits</summary>', '', *groups['ignored'], '', '</details>', '']
+
+def link(sha: str) -> str:
+    return f'[{sha[:7]}]({UPSTREAM}/commit/{sha})'
+
+
+def bullet(c: Commit, box: str = '', note: str = '') -> str:
+    return (f'- {box}{c.date} {link(c.sha)} {safe(c.subject)}'
+            + (f' ({c.touched})' if c.touched else '') + (f' - {note}' if note else ''))
+
+
+def render(base: str, head: str, commits: list[Commit], *, ticked=frozenset(),
+           waiting: dict[str, str] | None = None, evaluated: dict[str, int] | None = None,
+           notes: dict[str, str] | None = None) -> str:
+    """The Markdown report. The keyword arguments are upstream_watch.py's: ticked commits, commits
+    synced on a release branch (sha -> branch), commits evaluated in a closed issue (sha -> number)."""
+    waiting, evaluated, notes = waiting or {}, evaluated or {}, notes or {}
     if base == head:
-        md = [f'No new upstream commits since the last sync ([{base[:7]}]({UPSTREAM}/commit/{base})).']
-    elif not relevant:
-        md += ['Nothing that affects this app.']
-    else:
-        md += ['When done, run the sync (it updates `lib/affalddk/data/upstream.json`) and close this issue.']
+        return f'No new upstream commits since the last sync ({link(base)}).\n'
 
-    text = '\n'.join(md) + '\n'
+    def boxes(cs: list[Commit]) -> list[str]:
+        return [bullet(c, '[x] ' if c.sha in ticked else '[ ] ', notes.get(c.sha, '')) for c in cs]
+
+    relevant = [c for c in commits if c.kind != 'ignored']
+    todo = [c for c in relevant if c.sha not in waiting and c.sha not in evaluated]
+    provider = [c for c in todo if c.kind == 'provider']
+    data = [c for c in todo if c.kind == 'data']
+    ignored = [c for c in commits if c.kind == 'ignored']
+
+    md = [f'Upstream [briis/affalddk]({UPSTREAM}) has moved from {link(base)} (last sync) to {link(head)}. '
+          f'[Full diff]({UPSTREAM}/compare/{base[:7]}...{head[:7]})', '']
+    if provider:
+        md += ['### Provider code: port by hand', 'Compare with `lib/affalddk/` and port what applies.', '',
+               *boxes(provider), '']
+    if data:
+        md += ['### Data: re-run the sync', '```bash',
+               'python -I scripts/sync_upstream.py ../affalddk && npm test', '```', '', *boxes(data), '']
+    for branch in sorted(set(waiting.values())):
+        md += [f'### Synced on `{branch}`, not on main yet', '',
+               *boxes([c for c in relevant if waiting.get(c.sha) == branch]), '']
+    if evaluated:
+        md += ['<details><summary>Evaluated earlier, not synced</summary>', '',
+               *[bullet(c, note=f'closed in #{evaluated[c.sha]}') for c in relevant if c.sha in evaluated],
+               '', '</details>', '']
+    if ignored:
+        md += [f'<details><summary>Ignored (Home Assistant, CI, docs): {len(ignored)} commits</summary>', '',
+               *[bullet(c) for c in ignored], '', '</details>', '']
+    if relevant:
+        md += ['When done, run the sync (it updates `lib/affalddk/data/upstream.json`). '
+               'The issue is closed by itself once that is on main.']
+    else:
+        md += ['Nothing that affects this app.']
+    return '\n'.join(md) + '\n'
+
+
+def main(src: Path, out: Path | None) -> int:
+    base = json.loads((ROOT / MARKER).read_text())['commit']
+    commits = commits_since(src, base)
+    text = render(base, git(src, 'rev-parse', 'HEAD').strip(), commits)
     if out:
         out.write_text(text, encoding='utf-8')
     else:
         sys.stdout.write(text)
-    return 0 if relevant else 3
+    return 0 if any(c.kind != 'ignored' for c in commits) else 3
 
 
 if __name__ == '__main__':
