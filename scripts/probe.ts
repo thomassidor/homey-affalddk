@@ -1,6 +1,6 @@
 /**
  * Live probe of one municipality, like upstream scripts/async_test_module.py.
- *   npm run probe -- Roskilde --zip 4040 --street Bygaden [--number 2] [--pick 0]
+ *   npm run probe -- Odense --zip 5000 --street Flakhaven [--number 2] [--pick 0]
  */
 import { GarbageCollection, fractionSummaries, nextPickup, localParts, setMissingTypeLogger, MUNICIPALITY_NAMES } from '../lib/affalddk';
 

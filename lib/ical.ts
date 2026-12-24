@@ -6,7 +6,7 @@ import type { PickupEvent } from './affalddk';
 import { addDays } from './affalddk';
 
 export interface IcalOptions {
-  /** Calendar name, e.g. "Affald: Bygaden 3, 4040 Jyllinge" */
+  /** Calendar name, e.g. "Affald: Flakhaven 2, 5000 Odense" */
   calendarName: string;
   /** Stable per-address id, used in the event UIDs */
   uidBase: string;

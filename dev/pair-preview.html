@@ -32,7 +32,7 @@
     var step = Number(params.get('step') || 1);
     var lang = params.get('lang') || 'da';
     var ICON = '../widgets/upcoming/public/icons/';
-    var ADDRESSES = ['Bygaden 3', 'Bygaden 30', 'Bygaden 31', 'Bygaden 32', 'Bygaden 33', 'Bygaden 35', 'Bygaden 36', 'Bygaden 37 A'];
+    var ADDRESSES = ['Flakhaven 2', 'Flakhaven 20', 'Flakhaven 21', 'Flakhaven 22', 'Flakhaven 23', 'Flakhaven 25', 'Flakhaven 26', 'Flakhaven 27 A'];
     var PREVIEW = [
       { name: 'Farligt affald', when: 'I morgen', date: 'Ons 25/11', soon: true, icon: ICON + 'farligtaffald.svg' },
       { name: 'Tekstilaffald', when: 'I morgen', date: 'Ons 25/11', soon: true, icon: ICON + 'tekstil.svg' },
@@ -50,10 +50,10 @@
         },
         setTitle: function (t) { document.getElementById('sheet-title').textContent = t; },
         emit: function (event) {
-          if (event === 'init') return Promise.resolve({ municipalities: ['Roskilde', 'Køge', 'Lejre', 'Greve', 'Solrød'], suggested: 'Roskilde' });
+          if (event === 'init') return Promise.resolve({ municipalities: ['Odense', 'Assens', 'Kerteminde', 'Nordfyns', 'Nyborg'], suggested: 'Odense' });
           if (event === 'search') return new Promise(function (r) { setTimeout(function () { r(ADDRESSES); }, 50); });
           if (event === 'select') return new Promise(function (r) {
-            setTimeout(function () { r({ name: 'Bygaden 3', data: {}, store: {}, settings: {}, preview: PREVIEW }); }, 50);
+            setTimeout(function () { r({ name: 'Flakhaven 2', data: {}, store: {}, settings: {}, preview: PREVIEW }); }, 50);
           });
           return Promise.reject(new Error('no fixture: ' + event));
         },
@@ -71,12 +71,12 @@
       });
       setTimeout(function () {
         if (step === 1 && params.get('error')) {
-          document.getElementById('ad-street').value = 'Bygaden';
+          document.getElementById('ad-street').value = 'Flakhaven';
           document.getElementById('ad-search').requestSubmit();
         }
         if (step >= 2) {
-          document.getElementById('ad-street').value = 'Bygaden';
-          document.getElementById('ad-zip').value = '4040';
+          document.getElementById('ad-street').value = 'Flakhaven';
+          document.getElementById('ad-zip').value = '5000';
           document.getElementById('ad-search').requestSubmit();
         }
         if (step >= 3) {

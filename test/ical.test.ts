@@ -4,7 +4,7 @@ import { buildIcal, escapeText, foldLine, ICAL_ALARMS, icalTokenFromPath } from 
 
 const names: Record<string, string> = { restaffaldmadaffald: 'Rest- og madaffald', papir: 'Papir', glas: 'Glas' };
 const opts = {
-  calendarName: 'Affaldstømning: Bygaden 3, 4040 Jyllinge',
+  calendarName: 'Affaldstømning: Flakhaven 2, 5000 Odense',
   uidBase: 'abc123',
   name: (k: string) => names[k] ?? k,
   now: new Date('2026-12-12T08:30:00.123Z'),
@@ -26,7 +26,7 @@ describe('buildIcal', () => {
     expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(ics.replace(/\r\n/g, '')).not.toMatch(/\n/);
-    expect(unfold(ics)).toContain('X-WR-CALNAME:Affaldstømning: Bygaden 3\\, 4040 Jyllinge');
+    expect(unfold(ics)).toContain('X-WR-CALNAME:Affaldstømning: Flakhaven 2\\, 5000 Odense');
   });
 
   it('has one all-day event per waste type and day, sorted by date', () => {

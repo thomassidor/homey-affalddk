@@ -9,7 +9,7 @@ npm install
 npm test                 # vitest: fraction mapping, providers vs. upstream, PDF/ICS/dates
 npm run test:live        # live: one real address per municipality (all 93), ~1 min, needs internet
 npm run typecheck
-npx tsx scripts/probe.ts Roskilde --zip 4040 --street Bygaden --number 3   # live probe of one address
+npx tsx scripts/probe.ts Odense --zip 5000 --street Flakhaven --number 2   # live probe of one address
 npx tsx scripts/smoke.ts                                                    # one address per provider
 homey app run            # run on a Homey Pro with live logs
 homey app install        # install on the active Homey
@@ -71,7 +71,7 @@ Provider changes, such as new endpoints, have to be ported by hand from `pyaffal
 `scripts/find-addresses.ts` finds these addresses. It takes random single-family addresses from DAWA (`dawa.companydata.dk`) and keeps the first one that gives pickups. If an address stops working, pick a new one:
 
 ```bash
-npx tsx scripts/find-addresses.ts Roskilde                          # new random address
+npx tsx scripts/find-addresses.ts Odense                            # new random address
 npx tsx scripts/find-addresses.ts "Frederiksberg=2000/Smallegade/3"  # a specific address
 npx tsx scripts/find-addresses.ts                                   # fill in any missing municipality
 ```
