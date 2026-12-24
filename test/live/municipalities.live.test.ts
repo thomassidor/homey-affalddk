@@ -4,7 +4,7 @@
  * (found and verified by scripts/find-addresses.ts).
  *
  *   npm run test:live
- *   npm run test:live -- -t Roskilde          # one municipality
+ *   npm run test:live -- -t Odense            # one municipality
  *
  * Needs internet access (some providers only answer Danish IPs). A failure
  * means the provider changed or is down - or that the address lost service:
