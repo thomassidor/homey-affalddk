@@ -76,7 +76,7 @@ describe('escapeText / foldLine', () => {
 });
 
 describe('icalTokenFromPath', () => {
-  const token = 'd74582661f2d5171bd7e20be0f94e58d';
+  const token = '0123456789abcdef0123456789abcdef';
   it('reads the token from the feed path, with or without .ics or a query', () => {
     expect(icalTokenFromPath(`/ical/${token}.ics`)).toBe(token);
     expect(icalTokenFromPath(`/ical/${token}`)).toBe(token);
