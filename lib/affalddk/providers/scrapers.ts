@@ -1,6 +1,7 @@
 /** Providers that scrape HTML (or a PDF): København, RenoDjurs, Herning, AffaldOnline web/PDF, Ikast-Brande, WasteWatch. */
 import { DateStr, isoWeek, parseDate, weekdayWeekToDate, ymd, isValidDate } from '../dates';
-import { AffaldDKNoConnection } from '../errors';
+import { AffaldDKNoConnection, AffaldDKNotSupportedError } from '../errors';
+import { reportMissingType } from '../fractions';
 import { cheerio, childTags, htmlUnescape, pyQuoteCp1252, textRaw, textStrip } from '../parsers/html';
 import { parseAffaldonlinePdf } from '../parsers/pdf';
 import { ProviderBase, RawPickup, splitHousenumber } from './base';
@@ -146,11 +147,12 @@ export class AffaldWebAPI extends ProviderBase {
   getWeeks(rest: string): Array<[number, number]> {
     const weeks: Array<[number, number]> = [];
     if (rest.includes('Ugenumre:')) {
-      const thisWeek = isoWeek(this.today).week;
+      // The ISO year, not the calendar year: 1 January can be in week 53, and 30 December in week 1
+      const { year, week: thisWeek } = isoWeek(this.today);
       for (const w of rest.split('Ugenumre:')[1].split(',')) {
         const n = parseInt(w, 10);
         if (Number.isNaN(n)) continue;
-        weeks.push([n, n < thisWeek ? this.year + 1 : this.year]);
+        weeks.push([n, n < thisWeek ? year + 1 : year]);
       }
     } else if (rest.toLowerCase().includes('ulige')) {
       weeks.push([-1, this.year]);
@@ -247,12 +249,14 @@ export class AffaldOnlineWeb extends ProviderBase {
 
 /**
  * affaldonline.dk calendar where the only data source is a yearly PDF
- * (Fanø, Middelfart, Nyborg, Sorø). Parsed years are cached for 7 days.
+ * (Fanø, Middelfart, Nyborg, Sorø). Parsed years are cached for 7 days; a year
+ * that gave no pickups (not published yet) is not cached. A failure in one year
+ * doesn't take the other year's pickups with it.
  */
 export class AffaldOnlinePdfAPI extends AffaldOnlineWeb {
   static readonly PDF_REFRESH_DAYS = 7;
   private pdfCache = new Map<string, { fetched: DateStr; calendar: Map<DateStr, Set<string>> }>();
-  warn: (msg: string) => void = () => {};
+  warn: (msg: string) => void = (msg) => reportMissingType(`affaldonline PDF (${this.municipalityId}): ${msg}`);
 
   private async getPdfCalendar(addressId: string, year: number): Promise<Map<DateStr, Set<string>>> {
     const html = await this.http.post<string>(`${this.urlBase}/showInfo.php`, { form: { values: addressId }, text: true });
@@ -265,24 +269,40 @@ export class AffaldOnlinePdfAPI extends AffaldOnlineWeb {
     let pdf: Buffer;
     try {
       pdf = await this.http.get<Buffer>(`${this.urlBase}/showToemCal.php`, { params, binary: true });
-    } catch {
-      return new Map(); // next year's calendar is published late in the year
+    } catch (err) {
+      if (err instanceof AffaldDKNotSupportedError) return new Map(); // 404: not published (yet)
+      throw err;
     }
     if (!pdf.subarray(0, 4).equals(Buffer.from('%PDF'))) return new Map();
     return parseAffaldonlinePdf(pdf, year, this.warn);
   }
 
+  /** One year's calendar: cached, freshly fetched, or the last good copy if fetching fails. */
+  private async calendarFor(addressId: string, year: number): Promise<Map<DateStr, Set<string>>> {
+    const { today } = this;
+    const key = `${addressId}|${year}`;
+    const cached = this.pdfCache.get(key);
+    if (cached && daysBetween(cached.fetched, today) < AffaldOnlinePdfAPI.PDF_REFRESH_DAYS) return cached.calendar;
+    try {
+      const calendar = await this.getPdfCalendar(addressId, year);
+      // An empty year is asked for again on the next fetch: next year's PDF can appear any day,
+      // and caching it empty would leave the address without pickups after New Year.
+      if (calendar.size) this.pdfCache.set(key, { fetched: today, calendar });
+      else this.pdfCache.delete(key);
+      return calendar;
+    } catch (err) {
+      // Download failed or unreadable PDF. Without an earlier copy, this year's calendar is an
+      // error (so the device keeps its saved pickups), but next year's can wait.
+      if (!cached && year === this.year) throw err;
+      this.warn(`${year}: ${(err as Error).message}`);
+      return cached?.calendar ?? new Map();
+    }
+  }
+
   async fetchRaw(addressId: string): Promise<MaterielRow[]> {
-    const today = this.today;
     const results: MaterielRow[] = [];
     for (const year of [this.year, this.year + 1]) {
-      const key = `${addressId}|${year}`;
-      let cached = this.pdfCache.get(key);
-      if (!cached || daysBetween(cached.fetched, today) >= AffaldOnlinePdfAPI.PDF_REFRESH_DAYS) {
-        cached = { fetched: today, calendar: await this.getPdfCalendar(addressId, year) };
-        this.pdfCache.set(key, cached);
-      }
-      for (const [date, fractions] of cached.calendar) {
+      for (const [date, fractions] of await this.calendarFor(addressId, year)) {
         for (const fraction of fractions) results.push({ Materiel: fraction, 'Tømningsdag': date });
       }
     }
@@ -368,8 +388,10 @@ export class WasteWatchAPI extends ProviderBase {
     const [number, letter] = splitHousenumber(item.husnr ?? '');
     const road = item.vejnavn ?? '';
     const zipcode = item.postnr ?? '';
-    let url = `https://wastewatch.forsyningonline.dk/prod/${this.providerId}?$filter=roadName eq '${road}' and houseNumber eq ${number} and postCode eq '${zipcode}'`;
-    if (letter) url += ` and Letter eq '${letter}'`;
+    // OData string literals: a quote is written twice
+    const lit = (v: string) => `'${v.replace(/'/g, "''")}'`;
+    let url = `https://wastewatch.forsyningonline.dk/prod/${this.providerId}?$filter=roadName eq ${lit(road)} and houseNumber eq ${number} and postCode eq ${lit(zipcode)}`;
+    if (letter) url += ` and Letter eq ${lit(letter)}`;
     let data = await this.http.get(url);
     if (!(data?.wastewatch ?? []).length && this.providerId === 'tonfor') {
       // tonfor.dk has trouble with lettered addresses; look the feed URL up on their site

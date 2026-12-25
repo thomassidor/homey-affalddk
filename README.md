@@ -113,7 +113,7 @@ In the Homey app: **Devices → + → Affald DK → Address**.
   <img src="docs/screenshots/pair-choose.png" alt="Choose your address and see its pickups" width="300">
 </p>
 
-1. Your municipality is picked from Homey's location. Enter your street, house number and postcode.
+1. Choose your municipality, and enter your street, house number and postcode.
 2. Tap your address. You'll see its next pickups straight away, so you know it's the right one.
 3. Tap **Add address**.
 
@@ -167,11 +167,10 @@ Each municipality names its bins differently ("240 L Genbrug 2-kammer", "Papir/P
 Some systems have occasional outages. The app keeps showing the last calendar it got and tries again: after 5 minutes, 15 minutes, an hour, and then every 3 hours.
 
 **What does the app send, and where?**
-Homey talks directly to three kinds of service, with no server of ours in between:
+Homey talks directly to two kinds of service, with no server of ours in between:
 
 - **Your municipality's waste system** gets your address search and your address, to look up your pickup days.
 - **The national address register** (Klimadatastyrelsen's Adressevælger) gets the address search for a few systems (Aarhus, Odder, Skanderborg and Tønder).
-- **dawa.companydata.dk** gets Homey's location when you add an address, to suggest your municipality.
 
 Your calendar app fetches the calendar link straight from Homey, on your home network.
 
@@ -206,7 +205,7 @@ See [docs/development.md](docs/development.md) for the code layout and tests. It
 ## Credits and license
 
 - **[Affaldshåndtering DK](https://github.com/briis/affalddk)** by Bjarne Riis and TermeHansen: the provider integrations, the waste type mapping and the waste type icons, which this app ports (MIT).
-- Address search uses [Klimadatastyrelsen's Adressevælger](https://adressevaelger.dk). The municipality suggestion uses [dawa.companydata.dk](https://dawa.companydata.dk).
+- Address search uses [Klimadatastyrelsen's Adressevælger](https://adressevaelger.dk).
 - Homey app by Thomas René Sidor.
 
 Released under the [MIT license](LICENSE), with the original project's copyright notice kept.

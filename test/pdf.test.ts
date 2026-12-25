@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import { describe, expect, it } from 'vitest';
+import { HttpClient } from '../lib/affalddk/http';
 import { parseAffaldonlinePdf } from '../lib/affalddk/parsers/pdf';
+import { AffaldOnlinePdfAPI } from '../lib/affalddk/providers/scrapers';
 
 const FIX = path.join(__dirname, 'fixtures');
 const read = (f: string) => fs.readFileSync(path.join(FIX, f));
@@ -100,5 +102,36 @@ describe('affaldonline PDF parser', () => {
       'missing: icon I99 is not defined by the affaldonline legend',
       'missing: no fraction found for 2026-01-12 in the affaldonline PDF',
     ]);
+  });
+});
+
+describe('affaldonline PDF provider cache', () => {
+  it('asks again for a year that gave no pickups instead of caching it empty', async () => {
+    const pdf2026 = read('soroe_raadhus_2026.pdf');
+    let published = false;
+    const pdfRequests: string[] = [];
+    const fetchImpl = async (url: string) => {
+      if (url.includes('showInfo.php')) return new Response("<a href='showToemCal.php?id=1&amp;forbid=0'>PDF</a>", { status: 200 });
+      const year = new URL(url).searchParams.get('year')!;
+      pdfRequests.push(year);
+      if (year === '2026' && published) return new Response(pdf2026, { status: 200 });
+      return new Response('', { status: 404 });
+    };
+    const http = new HttpClient(fetchImpl as any);
+    http.retryDelayMs = 0;
+    const api = new AffaldOnlinePdfAPI('soroe', { http, tz: 'Europe/Copenhagen', today: () => '2025-12-28' });
+
+    // Late December: next year's calendar isn't out yet
+    expect(await api.fetchRaw('1')).toEqual([]);
+    // It is published a day later; the next fetch must pick it up, not wait out the 7-day cache
+    published = true;
+    const rows = await api.fetchRaw('1');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r['Tømningsdag']!.startsWith('2026-'))).toBe(true);
+    expect(pdfRequests).toEqual(['2025', '2026', '2025', '2026']);
+
+    // A year with pickups is cached
+    await api.fetchRaw('1');
+    expect(pdfRequests).toEqual(['2025', '2026', '2025', '2026', '2025']);
   });
 });

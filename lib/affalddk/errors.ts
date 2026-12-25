@@ -5,5 +5,6 @@ export class AffaldDKNotValidAddressError extends Error {
   constructor(message = 'Address not found') { super(message); this.name = 'AffaldDKNotValidAddressError'; }
 }
 export class AffaldDKNoConnection extends Error {
-  constructor(message = 'System API is currently not available') { super(message); this.name = 'AffaldDKNoConnection'; }
+  /** `status`: the HTTP status, when the provider answered with an error */
+  constructor(message = 'System API is currently not available', readonly status?: number) { super(message); this.name = 'AffaldDKNoConnection'; }
 }

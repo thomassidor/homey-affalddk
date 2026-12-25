@@ -1,5 +1,5 @@
 import { parseDate } from '../dates';
-import { ProviderBase, RawPickup } from './base';
+import { MAX_SEARCH_PAGES, ProviderBase, RawPickup } from './base';
 
 const BASE = 'https://europe-west3-perfect-waste.cloudfunctions.net';
 
@@ -11,7 +11,7 @@ export class PerfectWasteAPI extends ProviderBase {
     };
     let page = await this.http.post<{ result: any[] }>(`${BASE}/searchExternalAddresses`, { json: para });
     const data = [...page.result];
-    while (page.result.length === 30) {
+    while (page.result.length === 30 && para.data.page < MAX_SEARCH_PAGES) {
       para.data.page += 1;
       page = await this.http.post(`${BASE}/searchExternalAddresses`, { json: para });
       data.push(...page.result);

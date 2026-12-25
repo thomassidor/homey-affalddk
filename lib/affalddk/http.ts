@@ -60,6 +60,7 @@ function hasHeader(h: Record<string, string>, name: string): boolean {
 export class HttpClient {
   private cookies = new Map<string, string>();
   retryDelayMs = INITIAL_DELAY_MS;
+  timeoutMs = REQUEST_TIMEOUT_MS;
 
   constructor(private readonly fetchImpl: FetchLike = (u, i) => globalThis.fetch(u, i)) {}
 
@@ -75,11 +76,6 @@ export class HttpClient {
 
   async request<T = any>(method: string, url: string, opts: RequestOptions = {}): Promise<T> {
     const target = withParams(url, opts.params);
-    if (opts.preHeaders && Object.keys(opts.preHeaders).length) {
-      const res = await this.fetchWithTimeout(target, { method: 'OPTIONS', headers: opts.preHeaders });
-      if (!res.ok) throw new AffaldDKNoConnection(`Preflight error ${res.status} from ${url}`);
-    }
-
     const headers: Record<string, string> = { ...(opts.headers ?? {}) };
     let body: string | undefined;
     if (opts.json !== undefined) {
@@ -90,21 +86,29 @@ export class HttpClient {
       if (!hasHeader(headers, 'content-type')) headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
 
+    let preflight = !!opts.preHeaders && Object.keys(opts.preHeaders).length > 0;
     let lastError: unknown;
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        const res = await this.fetchWithTimeout(target, { method, headers: this.withCookies(headers), body });
-        this.storeCookies(res);
-        if (res.status === 200) {
-          const buf = Buffer.from(await res.arrayBuffer());
-          if (opts.binary) return buf as unknown as T;
-          const txt = decode(buf, res.headers.get('content-type'));
-          return (opts.text ? txt : JSON.parse(txt)) as T;
+        if (preflight) {
+          await this.fetchWithTimeout(target, { method: 'OPTIONS', headers: opts.preHeaders }, async (res) => {
+            if (!res.ok) throw new AffaldDKNoConnection(`Preflight error ${res.status} from ${url}`, res.status);
+          });
+          preflight = false;
         }
-        if (res.status === 400 || res.status === 404) throw new AffaldDKNotSupportedError('Municipality not supported');
-        throw new AffaldDKNoConnection(res.status === 503
-          ? 'System API is currently not available'
-          : `Error ${res.status} from ${url}`);
+        return await this.fetchWithTimeout(target, { method, headers: this.withCookies(headers), body }, async (res) => {
+          this.storeCookies(res);
+          if (res.status === 200) {
+            const buf = Buffer.from(await res.arrayBuffer());
+            if (opts.binary) return buf as unknown as T;
+            const txt = decode(buf, res.headers.get('content-type'));
+            return (opts.text ? txt : JSON.parse(txt)) as T;
+          }
+          if (res.status === 400 || res.status === 404) throw new AffaldDKNotSupportedError('Municipality not supported');
+          throw new AffaldDKNoConnection(res.status === 503
+            ? 'System API is currently not available'
+            : `Error ${res.status} from ${url}`, res.status);
+        });
       } catch (err) {
         if (err instanceof AffaldDKNotSupportedError) throw err;
         if (err instanceof SyntaxError) throw new AffaldDKNoConnection(`Invalid JSON from ${url}`);
@@ -117,11 +121,12 @@ export class HttpClient {
     throw lastError;
   }
 
-  private async fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  /** Fetch and handle the response; the timeout covers `handle` too, so a stalled body is aborted. */
+  private async fetchWithTimeout<R>(url: string, init: RequestInit, handle: (res: Response) => Promise<R>): Promise<R> {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+    const t = setTimeout(() => ctrl.abort(), this.timeoutMs);
     try {
-      return await this.fetchImpl(url, { ...init, signal: ctrl.signal, redirect: 'follow' });
+      return await handle(await this.fetchImpl(url, { ...init, signal: ctrl.signal, redirect: 'follow' }));
     } finally {
       clearTimeout(t);
     }

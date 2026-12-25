@@ -34,10 +34,16 @@ export function splitHousenumber(s: string): [number, string] {
   return [parseInt(s, 10), ''];
 }
 
-/** First n dates >= today, sorted (used by several providers that list many dates). */
-export function upcoming(dates: Array<DateStr | null>, today: DateStr, n = 2): DateStr[] {
-  return (dates.filter((d): d is DateStr => !!d && d >= today)).sort().slice(0, n);
+/**
+ * Dates >= today, sorted (used by several providers that list many dates). Upstream keeps
+ * only the first two; the calendar widget, the feed and the flow conditions need them all.
+ */
+export function upcoming(dates: Array<DateStr | null>, today: DateStr): DateStr[] {
+  return (dates.filter((d): d is DateStr => !!d && d >= today)).sort();
 }
+
+/** Upper bound for paged address searches, in case a server ignores the page number. */
+export const MAX_SEARCH_PAGES = 20;
 
 export abstract class ProviderBase {
   addressList: Record<string, AddressEntry> = {};

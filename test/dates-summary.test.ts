@@ -67,15 +67,15 @@ describe('next pickup (upstream test_api.py)', () => {
 
   it('switch time moves next pickup past today', () => {
     const events = holstebro('2025-05-22');
-    expect(nextPickup(events, { today: '2025-05-22', hour: 12, minute: 30 })!.date).toBe('2025-05-22');
-    expect(nextPickup(events, { today: '2025-05-22', hour: 12, minute: 30, switchHour: 12 })!.date).toBe('2025-06-04');
+    expect(nextPickup(events, { today: '2025-05-22', hour: 12 })!.date).toBe('2025-05-22');
+    expect(nextPickup(events, { today: '2025-05-22', hour: 12, switchHour: 12 })!.date).toBe('2025-06-04');
   });
 
   it('next of the same fraction', () => {
     const only = { collections: openexp.collections.filter((c: any) => c.fraction.name === 'Rest/Madaffald') };
     const events = holstebro('2025-05-22', only);
-    expect(nextPickup(events, { today: '2025-05-22', hour: 12, minute: 30 })!.date).toBe('2025-05-22');
-    expect(nextPickup(events, { today: '2025-05-22', hour: 12, minute: 30, switchHour: 12 })!.date).toBe('2025-06-05');
+    expect(nextPickup(events, { today: '2025-05-22', hour: 12 })!.date).toBe('2025-05-22');
+    expect(nextPickup(events, { today: '2025-05-22', hour: 12, switchHour: 12 })!.date).toBe('2025-06-05');
   });
 
   it('after switch time with all pickups today does not crash', () => {
@@ -83,7 +83,7 @@ describe('next pickup (upstream test_api.py)', () => {
       { fraction: { name: 'Rest/Madaffald' }, dates: ['2025-05-22'] },
       { fraction: { name: 'Papir/Pap' }, dates: ['2025-05-22'] },
     ] });
-    const next = nextPickup(events, { today: '2025-05-22', hour: 15, minute: 30 })!;
+    const next = nextPickup(events, { today: '2025-05-22', hour: 15 })!;
     expect(next.date).toBe('2025-05-22');
     expect(next.keys).toEqual(['pappapir', 'restaffaldmadaffald']);
   });

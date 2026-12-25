@@ -38,6 +38,12 @@ class AddressDevice extends Homey.Device {
   private fetching?: Promise<void>;
   private failures = 0;
   private retryTimer?: NodeJS.Timeout;
+  private startTimer?: NodeJS.Timeout;
+  private tickInterval?: NodeJS.Timeout;
+  private initialFetchTimer?: NodeJS.Timeout;
+  private deleted = false;
+  /** Capability updates run one at a time (two at once could both add a new capability). */
+  private updating: Promise<void> = Promise.resolve();
   private lastNextSignature?: string;
 
   async onInit(): Promise<void> {
@@ -53,13 +59,13 @@ class AddressDevice extends Homey.Device {
 
     // Hourly tick shortly after the hour: day rollover, switch hour, daily refetch.
     const msToNextHour = HOUR - (Date.now() % HOUR) + 30_000;
-    this.homey.setTimeout(() => {
+    this.startTimer = this.homey.setTimeout(() => {
       this.tick().catch(this.error);
-      this.homey.setInterval(() => this.tick().catch(this.error), HOUR);
+      this.tickInterval = this.homey.setInterval(() => this.tick().catch(this.error), HOUR);
     }, msToNextHour);
 
     // Initial fetch (spread out over the first minute when Homey boots with many devices)
-    this.homey.setTimeout(() => this.refresh().catch(() => {}), 2_000 + Math.random() * 30_000);
+    this.initialFetchTimer = this.homey.setTimeout(() => this.refresh().catch(() => {}), 2_000 + Math.random() * 30_000);
   }
 
   get tz(): string {
@@ -79,6 +85,13 @@ class AddressDevice extends Homey.Device {
     return (this.getStoreValue('knownKeys') as string[] | null) ?? [];
   }
 
+  /** The key to use for a waste type chosen earlier (e.g. in a widget), if this address has moved to its replacement. */
+  currentKey(key: string): string {
+    const known = this.knownKeys;
+    const newKey = REPLACED_KEYS[key];
+    return newKey && !known.includes(key) && known.includes(newKey) ? newKey : key;
+  }
+
   getEvents(): PickupEvent[] {
     return this.events;
   }
@@ -88,11 +101,9 @@ class AddressDevice extends Homey.Device {
   }
 
   next(): NextPickup | null {
-    const { date, hour, minute } = this.now();
+    const { date, hour } = this.now();
     return nextPickup(this.events, {
-      today: date, hour, minute,
-      switchHour: Number(this.getSetting('switch_hour') ?? 15),
-      dynamicIcon: !!this.getSetting('dynamic_icon'),
+      today: date, hour, switchHour: Number(this.getSetting('switch_hour') ?? 15),
     });
   }
 
@@ -127,7 +138,9 @@ class AddressDevice extends Homey.Device {
       this.failures++;
       this.error(`Fetch failed (${this.failures}) for ${store.address}:`, (err as Error).message);
       const delay = RETRY_MS[Math.min(this.failures - 1, RETRY_MS.length - 1)];
-      this.retryTimer = this.homey.setTimeout(() => this.refresh().catch(() => {}), delay);
+      // One pending retry at a time: a failed tick or flow refresh replaces it instead of adding another
+      if (this.retryTimer) this.homey.clearTimeout(this.retryTimer);
+      if (!this.deleted) this.retryTimer = this.homey.setTimeout(() => this.refresh().catch(() => {}), delay);
       // Keep serving cached data; only go unavailable when there is nothing upcoming left.
       const hasUpcoming = this.events.some((e) => e.date >= this.now().date);
       if (!hasUpcoming) await this.setUnavailable(this.errorMessage(err as Error)).catch(this.error);
@@ -146,10 +159,14 @@ class AddressDevice extends Homey.Device {
     const { date, hour } = this.now();
     const jitterHour = FETCH_HOUR + (parseInt(this.getData().id.replace(/\D/g, '').slice(-2) || '0', 10) % 3);
     if (this.getStoreValue('lastFetch') !== date && hour >= jitterHour) {
-      await this.refresh().catch(() => {});
-    } else {
-      await this.updateCapabilities(true);
+      try {
+        await this.refresh(); // updates the capabilities itself
+        return;
+      } catch {
+        // Provider down: keep the cached pickups moving (switch hour, next_pickup_changed)
+      }
     }
+    await this.updateCapabilities(true);
   }
 
   private async ensureBaseCapabilities(): Promise<void> {
@@ -162,7 +179,14 @@ class AddressDevice extends Homey.Device {
   }
 
   /** Push current values to capabilities; add sub-capabilities for new fractions. */
-  async updateCapabilities(fireTriggers: boolean): Promise<void> {
+  updateCapabilities(fireTriggers: boolean): Promise<void> {
+    const run = this.updating.then(() => this.doUpdateCapabilities(fireTriggers));
+    this.updating = run.catch(() => {});
+    return run;
+  }
+
+  private async doUpdateCapabilities(fireTriggers: boolean): Promise<void> {
+    if (this.deleted) return;
     const summaries = this.summaries();
     const known = new Set(this.knownKeys);
     let changed = false;
@@ -251,7 +275,7 @@ class AddressDevice extends Homey.Device {
   async onSettings({ newSettings, changedKeys }: {
     oldSettings: Record<string, unknown>; newSettings: Record<string, unknown>; changedKeys: string[];
   }): Promise<void> {
-    // values depend on switch hour / icon setting; recompute after the settings are saved
+    // values depend on the switch hour; recompute after the settings are saved
     this.homey.setTimeout(() => this.updateCapabilities(false).catch(this.error), 500);
 
     const newLink = changedKeys.includes('ical_new_link') && !!newSettings.ical_new_link;
@@ -266,7 +290,9 @@ class AddressDevice extends Homey.Device {
   }
 
   async onDeleted(): Promise<void> {
-    if (this.retryTimer) this.homey.clearTimeout(this.retryTimer);
+    this.deleted = true;
+    for (const t of [this.retryTimer, this.startTimer, this.initialFetchTimer]) if (t) this.homey.clearTimeout(t);
+    if (this.tickInterval) this.homey.clearInterval(this.tickInterval);
   }
 }
 

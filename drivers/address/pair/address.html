@@ -345,6 +345,9 @@
       if (seq !== selectSeq) return;
       var bad = node('div', 'state bad', err.message || String(err));
       preview.replaceChildren(bad);
+      // Not chosen after all: tapping the address again tries once more
+      tile.classList.remove('sel');
+      tile.setAttribute('aria-checked', 'false');
     });
   }
 
