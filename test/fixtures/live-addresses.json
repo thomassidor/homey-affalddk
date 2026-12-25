@@ -764,22 +764,18 @@
   "København": {
     "municipality": "København",
     "apiType": "affaldkk",
-    "zipcode": "2450",
-    "street": "A.C. Meyers Vænge",
-    "houseNumber": "12",
-    "providerAddress": "A.C. Meyers Vænge 12",
-    "verified": "2026-11-24",
-    "eventCount": 9,
+    "zipcode": "1260",
+    "street": "Bredgade",
+    "houseNumber": "20",
+    "providerAddress": "Bredgade 20",
+    "verified": "2026-12-25",
+    "eventCount": 5,
     "keys": [
-      "bleaffald",
-      "elektronik",
       "jern",
       "madaffald",
-      "pap",
       "papir",
       "plast",
-      "restaffald",
-      "storskrald"
+      "restaffald"
     ],
     "missingTypes": []
   },

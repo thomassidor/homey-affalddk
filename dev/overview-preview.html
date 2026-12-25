@@ -61,7 +61,7 @@
           if (c.data) return Promise.resolve(c.data);
           var chosen = decodeURIComponent(path.match(/types=([^&]*)/)[1]).split(',').filter(Boolean);
           var types = chosen.length ? ALL.filter(function (x) { return chosen.indexOf(x.key) >= 0; }) : ALL;
-          return Promise.resolve({ status: 'ok', name: 'Bygaden 3', types: types });
+          return Promise.resolve({ status: 'ok', name: 'Flakhaven 2', types: types });
         },
         ready: function () {}, setHeight: function () {}, on: function () {},
       };

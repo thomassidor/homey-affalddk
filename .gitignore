@@ -4,3 +4,4 @@ node_modules/
 *.log
 .renders/
 dev/store-art.html
+__pycache__/

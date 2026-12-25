@@ -9,7 +9,7 @@ npm install
 npm test                 # vitest: fraction mapping, providers vs. upstream, PDF/ICS/dates
 npm run test:live        # live: one real address per municipality (all 93), ~1 min, needs internet
 npm run typecheck
-npx tsx scripts/probe.ts Roskilde --zip 4040 --street Bygaden --number 3   # live probe of one address
+npx tsx scripts/probe.ts Odense --zip 5000 --street Flakhaven --number 2   # live probe of one address
 npx tsx scripts/smoke.ts                                                    # one address per provider
 homey app run            # run on a Homey Pro with live logs
 homey app install        # install on the active Homey
@@ -52,7 +52,13 @@ The sync records the upstream commit it came from in `lib/affalddk/data/upstream
 git -C ../affalddk pull && python -I scripts/upstream_changes.py ../affalddk
 ```
 
-The `Upstream watch` workflow runs the same check every Monday. If anything relevant has changed, it opens or updates a single issue labelled `upstream`, with a checklist of the new commits. Work through the list, run the sync, commit, and close the issue. The next report then starts from the new commit.
+The `Upstream watch` workflow runs the same check every Monday, and when a sync reaches `main`. If anything relevant has changed, it opens or updates a single issue labelled `upstream`, with a checklist of the new commits. Work through the list, run the sync and commit. Once the sync is on `main`, the workflow closes the issue.
+
+- **Sync on a release branch (`v*`):** the commits aren't reported again while the branch has had a commit in the last 30 days. An issue that is already open stays open until the sync is on `main`; you can close it yourself before that.
+- **The branch is deleted or goes quiet without reaching `main`:** the commits are reported again.
+- **Nothing to port:** close the issue. Its commits aren't reported again.
+
+`scripts/upstream_watch.py` makes these decisions. `python3 test/upstream_watch_test.py` tests it, and `python -I scripts/upstream_watch.py ../affalddk --dry-run` shows what it would do now (it needs the `gh` CLI and an up-to-date `git fetch`).
 
 `test/reference.test.ts` compares the port with upstream's own output on the same fixtures. To regenerate `test/fixtures/reference.json`, run `scripts/upstream_reference.py` in a venv that has `aiohttp beautifulsoup4 ical python-dateutil freezegun` installed.
 
@@ -65,7 +71,7 @@ Provider changes, such as new endpoints, have to be ported by hand from `pyaffal
 `scripts/find-addresses.ts` finds these addresses. It takes random single-family addresses from DAWA (`dawa.companydata.dk`) and keeps the first one that gives pickups. If an address stops working, pick a new one:
 
 ```bash
-npx tsx scripts/find-addresses.ts Roskilde                          # new random address
+npx tsx scripts/find-addresses.ts Odense                            # new random address
 npx tsx scripts/find-addresses.ts "Frederiksberg=2000/Smallegade/3"  # a specific address
 npx tsx scripts/find-addresses.ts                                   # fill in any missing municipality
 ```

@@ -1,6 +1,6 @@
 {
   "id": "com.thomassidor.affalddk",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [
@@ -17,9 +17,7 @@
   "category": [
     "tools"
   ],
-  "permissions": [
-    "homey:manager:geolocation"
-  ],
+  "permissions": [],
   "brandColor": "#2E7D32",
   "images": {
     "small": "/assets/images/small.png",

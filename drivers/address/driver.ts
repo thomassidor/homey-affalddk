@@ -95,7 +95,11 @@ class AddressDriver extends Homey.Driver {
     return err.message;
   }
 
-  /** Municipality from Homey's location (same lookup as upstream's config flow). */
+  /**
+   * Municipality from Homey's location (same lookup as upstream's config flow). Needs the
+   * homey:manager:geolocation permission, which the app doesn't ask for: Homey doesn't install
+   * an update that adds a permission by itself. Without it this throws, and nothing is suggested.
+   */
   private async guessMunicipality(): Promise<string | null> {
     const lat = this.homey.geolocation.getLatitude();
     const lon = this.homey.geolocation.getLongitude();
