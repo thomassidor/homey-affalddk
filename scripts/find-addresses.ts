@@ -4,7 +4,7 @@
  *
  *   npx tsx scripts/find-addresses.ts                 # all municipalities missing from the file
  *   npx tsx scripts/find-addresses.ts --all           # redo all
- *   npx tsx scripts/find-addresses.ts Roskilde Køge   # only these
+ *   npx tsx scripts/find-addresses.ts Odense Køge     # only these
  *   npx tsx scripts/find-addresses.ts "Frederiksberg=2000/Smallegade/3"   # a specific address
  *
  * Candidates are random single-family addresses from the DAWA mirror

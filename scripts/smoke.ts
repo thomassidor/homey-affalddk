@@ -7,7 +7,7 @@
 import { GarbageCollection, setMissingTypeLogger } from '../lib/affalddk';
 
 const PROBES: Record<string, [string, string, string, string]> = {
-  perfectwaste: ['Roskilde', '4040', 'Bygaden', '3'],
+  perfectwaste: ['Frederiksberg', '2000', 'Smallegade', '3'],
   renoweb: ['Aalborg', '9000', 'Boulevarden', '13'],
   affaldonline: ['Vejle', '7100', 'Klostergade', '2A'],
   // 2026-11: ToemmeDates answers 500 for upstream too (site change)

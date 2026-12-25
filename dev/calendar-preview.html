@@ -43,7 +43,7 @@
         days.push({ date: iso, day: dt.getUTCDate(), month: dt.getUTCDate() === 1 ? 'dec.' : '', today: iso === '2026-11-24', past: iso < '2026-11-24', label: iso,
           fractions: keys.map(function (k) { return { key: k, name: NAMES[k], icon: ICON + k + '.svg' }; }) });
       }
-      return { status: 'ok', name: 'Bygaden 3', title: 'November – december', weekdays: ['M', 'T', 'O', 'T', 'F', 'L', 'S'], days: days, legend: legend };
+      return { status: 'ok', name: 'Flakhaven 2', title: 'November – december', weekdays: ['M', 'T', 'O', 'T', 'F', 'L', 'S'], days: days, legend: legend };
     }
     var q = new URLSearchParams(location.search);
     if (q.get('docs')) document.body.classList.add('docs');
